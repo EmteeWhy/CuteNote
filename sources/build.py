@@ -906,16 +906,18 @@ def mathTable(f, keys):
         RadicalDegreeBottomRaisePercent=59,
     )
     v = {keys[c]: [(keys[ch], h) for ch, h in lst] for c, lst in variants.items()}
+    integral_corrections = {
+        glyph: (382 if height > 1200 else 156)
+        for c in "∫∬∭∮∯∰"
+        for glyph, height in v[keys[c]]
+    }
     buildMathTable(
         f,
         constants=k,
-        italicsCorrections={
-            keys[gg]: (382 if hh > 1200 else 156)
-            for x in "∫∬∭∮∯∰"
-            for gg, hh in variants[x]
-        },
+        italicsCorrections=integral_corrections,
         vertGlyphVariants=v,
-        extendedShapes=set(v),
+        # Typst checks the selected integral size when positioning scripts.
+        extendedShapes=set(v).union(integral_corrections),
         minConnectorOverlap=30,
     )
 

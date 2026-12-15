@@ -584,7 +584,13 @@ def extras():
         name = ud.name(chr(i), "")
         if not name:
             continue
-        s = ud.normalize("NFKC", chr(i))
+        # Only strip the font style. Full NFKC folds ϵ, ϕ and ϑ into ε, φ and θ.
+        decomposition = ud.decomposition(chr(i)).split()
+        if len(decomposition) != 2 or decomposition[0] != "<font>":
+            continue
+        s = chr(int(decomposition[1], 16))
+        if s not in data:
+            s = ud.normalize("NFKC", s)
         if s not in data:
             continue
         if "DOUBLE-STRUCK" in name and s in "NZQRCPH":

@@ -574,12 +574,8 @@ def extras():
         line.lineTo(627 + offset, 675)
         q.addPath(outline(line, weight * 0.75))
         put(ch, 750 + offset + 331 * (len(m) - 1), q)
-    for ch in "∑∏∪∩∧∨⊕⊗⊙":
-        n = {"∪": "⋃", "∩": "⋂", "∧": "⋀", "∨": "⋁", "⊕": "⨁", "⊗": "⨂", "⊙": "⨀"}.get(
-            ch
-        )
-        if n:
-            copy(n, ch, 1.18, 1.23, dy=-70)
+    for ch, n in zip("∪∩∧∨", "⋃⋂⋀⋁"):
+        copy(n, ch, 1.18, 1.23, dy=-70)
     for i in range(0x1D400, 0x1D800):
         name = ud.name(chr(i), "")
         if not name:
@@ -642,6 +638,17 @@ def redesign():
             th,
         )
     copy("'", "′")
+    def circle(cx, r):
+        p = po.Path()
+        d = 0.552285 * r
+        p.moveTo(cx + r, 320)
+        p.cubicTo(cx + r, 320 + d, cx + d, 320 + r, cx, 320 + r)
+        p.cubicTo(cx - d, 320 + r, cx - r, 320 + d, cx - r, 320)
+        p.cubicTo(cx - r, 320 - d, cx - d, 320 - r, cx, 320 - r)
+        p.cubicTo(cx + d, 320 - r, cx + r, 320 - d, cx + r, 320)
+        p.close()
+        return p
+
     for h in [920, 1408, 1800, 2220]:
         key = newsize("∑", h, h == 920)
         th = (124 if bold else 99) if h >= 1400 else (109 if bold else 84)
@@ -663,6 +670,27 @@ def redesign():
             f"M {a - 5} {top - 6} Q {w * 0.45} {top + 4} {r + 5} {top - 3} M {w * 0.221} {top - 3} Q {w * 0.23} 250 {w * 0.211} {bot} M {w * 0.78} {top - 4} Q {w * 0.767} 379 {w * 0.788} {bot}",
             th,
         )
+        # Reflect the product about the math axis for the coproduct.
+        coproduct = newsize("∐", h, h == 920)
+        copy(coproduct, key, sy=-1, dy=640)
+        data[coproduct][1].reverse()
+        for ch in "⨁⨂⨀":
+            k = newsize(ch, h, h == 920)
+            radius = (h - th) / 2
+            cx = h / 2 + 60
+
+            ring = outline(circle(cx, radius), th)
+            if ch == "⨀":
+                mark = circle(cx, th * 1.15)
+            else:
+                mark = po.Path()
+                arm = radius * 0.58
+                x, y = (arm, 0) if ch == "⨁" else (arm / 2**0.5,) * 2
+                for dx, dy in [(x, y), (-y, x)]:
+                    mark.moveTo(cx - dx, 320 - dy)
+                    mark.lineTo(cx + dx, 320 + dy)
+                mark = outline(mark, th)
+            put(k, h + 120, po.op(ring, mark, po.PathOp.UNION, clockwise=True))
     # Custom integral shapes, preserving the sweep of the stem and the rounded terminals.
     for h in [1150, 2220, 2800, 3600]:
         large = h > 1200

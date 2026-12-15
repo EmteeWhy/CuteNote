@@ -614,6 +614,9 @@ def extras():
     redesign()
 
 
+INTEGRAL_COUNTS = dict(zip("∫∬∭⨌∮∯∰∱∲∳", (1, 2, 3, 4, 1, 2, 3, 1, 1, 1)))
+
+
 def redesign():
     # Centre lines are recomputed at every optical size before drawing the ink.
     def path(key, w, s, th):
@@ -682,14 +685,13 @@ def redesign():
         p = p.transform(
             1, 0, 0, h / (hi - lo), 0, 320 - h * (hi + lo) / (2 * (hi - lo))
         )
-        for i, c in enumerate("∫∬∭∮∯∰"):
+        for c, cnt in INTEGRAL_COUNTS.items():
             key = newsize(c, h, not large)
             q = po.Path()
             step = 530 if large else 365
-            cnt = i % 3 + 1
             for j in range(cnt):
                 q.addPath(p.transform(1, 0, 0, 1, step * j, 0))
-            if i >= 3:
+            if c in "∮∯∰∲∳":
                 rx = (293 if large else 205) + (cnt - 1) * step / 2
                 ry = 286 if large else 190
                 cx = mid + (cnt - 1) * step / 2
@@ -699,6 +701,17 @@ def redesign():
                     oval.getPen(),
                 )
                 q = po.op(q, outline(oval, t), po.PathOp.UNION, clockwise=True)
+            if c in "∱∲∳":
+                # A clockwise arc crosses the stem of ∱. For ∲ and ∳ the
+                # arrow follows the right-hand edge of the closed contour.
+                arrow = po.Path()
+                if c == "∱":
+                    parse_path("M -300 50 Q 0 300 300 50 M 100 48 L 300 50 L 250 242", arrow.getPen())
+                else:
+                    parse_path("M 150 100 L 293 -70 L 423 100", arrow.getPen())
+                scale = 1 if large else 0.69
+                arrow = arrow.transform(scale, 0, 0, -scale if c == "∳" else scale, mid, 320)
+                q = po.op(q, outline(arrow, t * 0.82), po.PathOp.UNION, clockwise=True)
             put(key, w + (cnt - 1) * step, q)
     # One level flat cap that overlaps the layout engine's rule.
     for h in [
@@ -911,11 +924,12 @@ def mathTable(f, keys):
         constants=k,
         italicsCorrections={
             keys[gg]: (382 if hh > 1200 else 156)
-            for x in "∫∬∭∮∯∰"
+            for x in INTEGRAL_COUNTS
             for gg, hh in variants[x]
         },
         vertGlyphVariants=v,
-        extendedShapes=set(v),
+        # Typst checks the selected size when positioning side scripts.
+        extendedShapes=set(v) | {g for sizes in v.values() for g, _ in sizes},
         minConnectorOverlap=30,
     )
 

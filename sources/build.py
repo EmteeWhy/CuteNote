@@ -128,16 +128,22 @@ def base():
         l, b, r, t = p.bounds
         copy(ch, ch, dx=(635 + bold * 35 - r - l) / 2, adv=635 + bold * 35)
     # Open zero with a pen dot. Crossbar on the numeral one.
-    draw(
-        "0",
-        635 + 35 * bold,
-        "M 347 667 C 190 682 93 488 96 300 C 97 138 155 31 291 33 C 446 32 535 219 535 397 C 535 574 469 675 347 667 Z M 320 367 L 312 328",
-        0.99,
-    )
+    # Bold digits 2–9 measure about 131 units, versus 109 for operators.
+    # Keep the dot light so the two sides stay open at script sizes.
+    oval = "M 347 667 C 190 682 93 488 96 300 C 97 138 155 31 291 33 C 446 32 535 219 535 397 C 535 574 469 675 347 667 Z"
+    dot = "M 320 367 L 312 328"
+    if bold:
+        draw("0", 670, oval, 130 / weight)
+        mark = po.Path()
+        parse_path(dot, mark.getPen())
+        data["0"][1].addPath(outline(mark, 112))
+    else:
+        draw("0", 635, oval + " " + dot, 0.99)
     draw(
         "1",
         635 + 35 * bold,
         "M 129 546 Q 247 593 340 674 Q 319 396 327 58 M 120 43 Q 315 53 522 48",
+        132 / weight if bold else 1,
     )
     if bold:
         for ch in "01":

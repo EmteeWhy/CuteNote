@@ -7,14 +7,17 @@
 A handwritten math font for notes, slides and videos.</p>
 
 <p align="center">
-  <a href="https://github.com/Frank-Humingtao/CuteNote/releases/download/v0.1.0/CuteNote-Fonts-v0.1.0.zip"><b>下载字体</b></a> ·
+  <a href="https://github.com/EmteeWhy/CuteNote/releases/download/v0.2.0/CuteNote-Fonts-v0.2.0.zip"><b>下载字体</b></a> ·
+  <a href="#安装与使用">选择字体</a> ·
   <a href="#公式样张">公式样张</a> ·
   <a href="#搭配示例">搭配示例</a> ·
-  <a href="https://github.com/Frank-Humingtao/CuteNote/releases/latest">Releases</a> ·
+  <a href="https://github.com/EmteeWhy/CuteNote/releases/latest">Releases</a> ·
   <a href="OFL.txt">OFL 1.1</a>
 </p>
 
 写一行公式时，数字、根号和积分号应该像是同一支笔写出来的。CuteNote 给长积分号和矩阵括号画了多种尺寸，也给分式里的小字做了两档笔画补偿。放大看有手写的弧度，缩到视频字幕大小，分子和分母也能分清。
+
+**在笔记软件的文本框里打字，选 CuteNote Text。** 需要输入中文时选 **CuteNote Text SC**。排多层根式、矩阵等公式时，继续用 CuteNote。
 
 ## 公式样张
 
@@ -24,19 +27,24 @@ A handwritten math font for notes, slides and videos.</p>
 
 ## 安装与使用
 
-[下载字体包](https://github.com/Frank-Humingtao/CuteNote/releases/download/v0.1.0/CuteNote-Fonts-v0.1.0.zip)，解压后双击需要的 TTF 文件，选择安装。重新打开剪辑或排版软件，在字体菜单里搜索 `CuteNote`。
+[下载字体包](https://github.com/EmteeWhy/CuteNote/releases/download/v0.2.0/CuteNote-Fonts-v0.2.0.zip) 并解压。平板上用笔记软件的「导入字体」功能选择需要的 TTF。电脑上双击 TTF 安装，重新打开软件后在字体菜单里搜索 `CuteNote`。两个系列可以同时安装。
 
 | 文件 | 字体菜单 | 适合 |
 | --- | --- | --- |
+| [CuteNoteText-Regular.ttf](fonts/CuteNoteText-Regular.ttf) | CuteNote Text · Regular | 文本框中的英文、数字和行内算式 |
+| [CuteNoteText-Bold.ttf](fonts/CuteNoteText-Bold.ttf) | CuteNote Text · Bold | 笔记标题、重点标注 |
+| [CuteNoteTextSC-Regular.ttf](fonts/CuteNoteTextSC-Regular.ttf) | CuteNote Text SC · Regular | 中文笔记、字幕和行内算式 |
 | [CuteNote-Regular.ttf](fonts/CuteNote-Regular.ttf) | CuteNote · Regular | 拉丁字母、数字、希腊字母与数学符号 |
 | [CuteNote-Bold.ttf](fonts/CuteNote-Bold.ttf) | CuteNote · Bold | 重点公式、标题与视频大字 |
 | [CuteNoteSC-Regular.ttf](fonts/CuteNoteSC-Regular.ttf) | CuteNote SC · Regular | 中文和数学符号混排，含小赖字体的中文字形 |
 
 ![CuteNote 常规体、粗体与 CuteNote SC 中文混排](specimens/type.png)
 
-**写一行字幕**　选用 CuteNote SC，直接输入 `勾股定理　a² + b² = c²`。用独立的中文字体搭配时，可以将数学部分单独设为 CuteNote。
+**写一行字幕**　选用 CuteNote Text SC，直接输入 `勾股定理　a² + b² = c²`。Text 版保留了原有字符和字宽，可以直接输入 `√ ∑ ∫ π` 等符号。
 
-**排一个复杂公式**　普通文本框不会解析 LaTeX。可以从 [Releases 下载离线公式导出工具](https://github.com/Frank-Humingtao/CuteNote/releases/download/v0.1.0/CuteNote-Exporter-v0.1.0.zip)，解压后用新版 Edge 或 Chrome 打开 `CuteNote-Export.html`。从 84 个例子中任选一个，或粘贴下面的公式，调整字重、字号和颜色后下载透明 PNG。
+**安卓文本框里光标移动却看不见字**　试着全选文字，切换到对应的 Text 版。部分控件会为字体里最高的根号和括号预留空间，导致文字落在框外。Text 版省去了这批公式伸展字形。详见 [Android 输入框测试](https://github.com/EmteeWhy/CuteNote/issues/8)。
+
+**排一个复杂公式**　选用带完整伸展字形的 CuteNote 或 CuteNote SC。普通文本框不会解析 LaTeX。可以从 [Releases 下载离线公式导出工具](https://github.com/EmteeWhy/CuteNote/releases/download/v0.2.0/CuteNote-Exporter-v0.2.0.zip)，解压后用新版 Edge 或 Chrome 打开 `CuteNote-Export.html`。从 84 个例子中任选一个，或粘贴下面的公式，调整字重、字号和颜色后下载透明 PNG。
 
 ```tex
 \int_0^1 \sum_{k=0}^{n-1} x^k\,\mathrm{d}x = \sum_{k=1}^{n}\frac{1}{k}
@@ -107,7 +115,7 @@ A handwritten math font for notes, slides and videos.</p>
 
 字体轮廓、伸缩符号、数学排版参数和小字号处理都在 [sources](sources) 中。参见[构建说明](sources/README.md)。
 
-这是首个公开版本，仍有符号和排版环境尚未覆盖。如果遇到缺字、重叠或笔画粗细不协调，欢迎[提交 Issue](https://github.com/Frank-Humingtao/CuteNote/issues/new)，附上原始字符或 LaTeX、截图、软件名称和系统版本。
+如果遇到缺字、重叠或笔画粗细不协调，欢迎[提交 Issue](https://github.com/EmteeWhy/CuteNote/issues/new)，附上字体文件名、原始字符或 LaTeX、截图、软件名称和系统版本。
 
 ## 来源与许可
 

@@ -14,6 +14,8 @@ from hashlib import sha256
 from urllib.request import urlopen
 from io import BytesIO
 
+version = "0.2.0"
+revision = 0.200
 root = Path(__file__).resolve().parent.parent
 out = root / "fonts"
 out.mkdir(exist_ok=True)
@@ -851,7 +853,7 @@ def redesign():
     # Separate larger integrals in stacked settings from normal inline size.
 
 
-def mathTable(f, keys):
+def mathTable(f, keys, sizes):
     rule = 75 if not bold else 98
     k = dict(
         ScriptPercentScaleDown=70,
@@ -911,14 +913,14 @@ def mathTable(f, keys):
         RadicalKernAfterDegree=-345,
         RadicalDegreeBottomRaisePercent=59,
     )
-    v = {keys[c]: [(keys[ch], h) for ch, h in lst] for c, lst in variants.items()}
+    v = {keys[c]: [(keys[ch], h) for ch, h in lst] for c, lst in sizes.items() if lst}
     buildMathTable(
         f,
         constants=k,
         italicsCorrections={
             keys[gg]: (382 if hh > 1200 else 156)
             for x in "∫∬∭∮∯∰"
-            for gg, hh in variants[x]
+            for gg, hh in sizes[x]
         },
         vertGlyphVariants=v,
         extendedShapes=set(v),
@@ -926,20 +928,29 @@ def mathTable(f, keys):
     )
 
 
-def build(chinese):
-    family = "CuteNote SC" if chinese else "CuteNote"
-    cn = family
+def build(chinese, *, text):
+    family = "CuteNote" + (" Text" if text else "") + (" SC" if chinese else "")
     style = "Bold" if bold else "Regular"
     ps = family.replace(" ", "") + "-" + style
 
     fb = FontBuilder(1000, isTTF=True)
-    keys = {c: ("cn%05X" % ord(c) if len(c) == 1 else c) for c in data}
+    # Android can reserve the entire font bounding box for a single line.
+    # Drop only unencoded stretch variants, keeping the actual inline symbols.
+    sizes = variants
+    omit = set()
+    if text:
+        omit = {k for group in variants.values() for k, _ in group if len(k) > 1}
+        sizes = {
+            c: [(k, h) for k, h in group if k not in omit]
+            for c, group in variants.items()
+        }
+    keys = {c: ("cn%05X" % ord(c) if len(c) == 1 else c) for c in data if c not in omit}
     order = list(keys.values())
     g = {}
     m = {}
     cmap = {}
-    for c, (width, p) in data.items():
-        k = keys[c]
+    for c, k in keys.items():
+        width, p = data[c]
         gl = glyph(p)
         gl.recalcBounds(None)
         g[k] = gl
@@ -974,7 +985,7 @@ def build(chinese):
         fb.setupOS2()
         fb.setupPost(keepGlyphNames=False)
         f = fb.font
-    f["head"].fontRevision = 0.100
+    f["head"].fontRevision = revision
     f["head"].macStyle = 1 if bold else 0
     f["hhea"].ascent = 1020
     f["hhea"].descent = -303
@@ -996,22 +1007,22 @@ def build(chinese):
     fb.setupNameTable(
         {
             "copyright": credits,
-            "familyName": {"en": family, "zh": cn},
+            "familyName": {"en": family, "zh": family},
             "styleName": {"en": style, "zh": "粗体" if bold else "常规"},
-            "uniqueFontIdentifier": "0.100;CUTE;" + ps,
+            "uniqueFontIdentifier": f"{revision:.3f};CUTE;{ps}",
             "fullName": {
                 "en": family + " " + style,
-                "zh": cn + (" 粗体" if bold else " 常规"),
+                "zh": family + (" 粗体" if bold else " 常规"),
             },
             "psName": ps,
-            "version": "Version 0.100; CuteNote 0.1.0",
+            "version": f"Version {revision:.3f}; CuteNote {version}",
             "description": "Handwritten math, based on Shantell Sans and Xiaolai, with new math symbols, Greek letters, scripts, optical variants and metrics.",
             "licenseDescription": licenseText,
             "licenseInfoURL": "https://openfontlicense.org/",
         },
         mac=False,
     )
-    mathTable(f, keys)
+    mathTable(f, keys, sizes)
     # Round-trip once before generating the optical variants to use final TrueType coordinates.
     buf = BytesIO()
     f.save(buf)
@@ -1019,7 +1030,7 @@ def build(chinese):
     f["head"].created = f["head"].modified = 3880051200
     apply_grades(f, bold)
     f.save(out / (ps + ".ttf"))
-    if not chinese:
+    if not chinese and not text:
         f.flavor = "woff2"
         f.save(out / (ps + ".woff2"))
     print(ps, len(f.getBestCmap()), "codepoints")
@@ -1034,6 +1045,7 @@ for bold in [False, True]:
     operators()
     greek()
     extras()
-    build(False)
-    if not bold:
-        build(True)
+    for text in (False, True):
+        build(False, text=text)
+        if not bold:
+            build(True, text=text)
